@@ -1,0 +1,49 @@
+---
+import type { CollectionEntry } from "astro:content";
+
+import { ArrowUpRight, CodeXml } from "@lucide/astro";
+
+interface Props {
+  game: CollectionEntry<"games">["data"];
+}
+const { game } = Astro.props;
+---
+
+<div class="links">
+  <a href={game.url} aria-label={`Play ${game.title}`}>
+    Play <ArrowUpRight size={17} />
+  </a>
+  <a href={game.githubUrl} aria-label={`Source for ${game.title}`}>
+    <CodeXml size={17} /> Source
+  </a>
+</div>
+<style>
+  .links,
+  a {
+    display: flex;
+    align-items: center;
+    gap: 7px;
+  }
+  .links {
+    gap: 22px;
+  }
+  a {
+    font-weight: 550;
+    font-size: 14px;
+    min-height: 42px;
+  }
+  a:first-child {
+    padding: 0 18px;
+    background: var(--foreground);
+    color: var(--background);
+    border-radius: 6px;
+  }
+  a:first-child:hover {
+    background: var(--accent-violet-hover);
+    color: oklch(0.99 0.005 260);
+  }
+  a + a:hover {
+    text-decoration: underline;
+    text-underline-offset: 4px;
+  }
+</style>

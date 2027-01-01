@@ -1,0 +1,257 @@
+---
+import { Image } from "astro:assets";
+import { getCollection, render } from "astro:content";
+
+import { ArrowLeft, Maximize2, X } from "@lucide/astro";
+
+import GameLinks from "@/components/GameLinks.astro";
+import { ModeToggle } from "@/components/ModeToggle";
+import Layout from "@/layouts/Layout.astro";
+
+const games = (await getCollection("games")).sort((a, b) => a.data.order - b.data.order);
+---
+
+<Layout
+  title="Labs · Browser games by Kevin Dang"
+  description="Play browser games by Kevin Dang or explore their source on GitHub."
+>
+  <div class="labs">
+    <header>
+      <a href="/">
+        <ArrowLeft size={17} /> Kevin Dang
+      </a>
+      <span>/</span> Labs
+      <div>
+        <ModeToggle client:load />
+      </div>
+    </header>
+    <main>
+      <h1>Browser games</h1>
+      <section>
+        {games.map(async (entry, index) => {
+          const { Content } = await render(entry);
+          const game = entry.data;
+          return (
+            <article data-game={entry.id}>
+              <button
+                class="art"
+                aria-label={`Enlarge ${game.title} screenshot`}
+                aria-haspopup="dialog"
+              >
+                <Image src={game.image} alt={game.imageAlt} loading="eager" />
+                <span>
+                  <Maximize2 size={17} />
+                </span>
+              </button>
+              <dialog aria-label={game.title}>
+                <form method="dialog">
+                  <strong>{game.title}</strong>
+                  <button aria-label="Close">
+                    <X size={20} />
+                  </button>
+                </form>
+                <Image src={game.image} alt={game.imageAlt} />
+              </dialog>
+              <h2>
+                <small>{String(index + 1).padStart(2, "0")}</small>
+                {game.title}
+              </h2>
+              <div class="pitch">
+                <Content />
+              </div>
+              <GameLinks game={game} />
+            </article>
+          );
+        })}
+      </section>
+    </main>
+  </div>
+</Layout>
+<script>
+  document.querySelectorAll<HTMLDialogElement>("article dialog").forEach((dialog) => {
+    dialog.previousElementSibling?.addEventListener("click", () => dialog.showModal());
+    dialog.addEventListener("click", (event) => {
+      if (event.target === dialog) dialog.close();
+    });
+  });
+</script>
+<style>
+  .labs {
+    --quiet: color-mix(in oklch, var(--foreground) 68%, var(--background));
+    --rule: color-mix(in oklch, var(--foreground) 19%, var(--background));
+    width: min(90%, 1240px);
+    margin: auto;
+    padding-bottom: 48px;
+    font-size: 15px;
+  }
+  .labs header,
+  .labs header a {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    font-weight: 600;
+  }
+  .labs header {
+    height: 92px;
+    font-size: 14px;
+    gap: 18px;
+    border-bottom: 1px solid var(--rule);
+  }
+  .labs header a,
+  .labs header span,
+  .labs .pitch,
+  .labs small {
+    color: var(--quiet);
+  }
+  .labs header a:hover {
+    color: var(--foreground);
+  }
+  .labs header div {
+    margin-left: auto;
+  }
+  .labs :is(h1, h2, small) {
+    font-family: "Schibsted Grotesk Variable", sans-serif;
+    font-weight: 650;
+    letter-spacing: -0.035em;
+    line-height: 1.05;
+  }
+  .labs small {
+    font-size: 14px;
+    letter-spacing: 0;
+    font-weight: 550;
+    font-variant-numeric: tabular-nums;
+  }
+  .labs .pitch {
+    line-height: 1.6;
+    text-wrap: pretty;
+  }
+  .labs button {
+    cursor: pointer;
+  }
+  .labs :global(:focus-visible) {
+    outline: 3px solid oklch(0.65 0.19 268);
+    outline-offset: 4px;
+  }
+  @media (max-width: 720px) {
+    .labs header {
+      height: 72px;
+    }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .labs :global(*) {
+      transition: none !important;
+      animation: none !important;
+    }
+  }
+
+  h1 {
+    font-size: clamp(40px, 5vw, 72px);
+    margin: 44px 0 32px;
+  }
+  section {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 52px 6px;
+  }
+  article {
+    display: grid;
+    grid-template-rows: auto auto 1fr auto;
+  }
+  .art {
+    position: relative;
+    width: 100%;
+    height: clamp(280px, 40vh, 460px);
+    overflow: hidden;
+  }
+  article:nth-child(3n + 1) .art {
+    border-radius: 12px 0 0 12px;
+  }
+  article:nth-child(3n) .art,
+  article:last-child .art {
+    border-top-right-radius: 12px;
+    border-bottom-right-radius: 12px;
+  }
+  .art img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    scale: 1.48;
+    transition: scale 0.35s ease-out;
+  }
+  article[data-game="acorn-inn"] .art img {
+    scale: 1.25;
+  }
+  article[data-game="slopbound"] .art img {
+    object-position: 8%;
+    transform-origin: 20% 32%;
+  }
+  .art:is(:hover, :focus-visible) img {
+    scale: 1.54;
+  }
+  article[data-game="acorn-inn"] .art:is(:hover, :focus-visible) img {
+    scale: 1.31;
+  }
+  .art span {
+    position: absolute;
+    right: 14px;
+    bottom: 14px;
+    padding: 10px;
+    color: oklch(0.99 0.002 260);
+    background: oklch(0.15 0.03 260/0.82);
+    border-radius: 6px;
+  }
+  h2 {
+    display: flex;
+    align-items: baseline;
+    gap: 12px;
+    font-size: clamp(22px, 2.1vw, 32px);
+    margin: 28px 0 12px;
+  }
+  .pitch {
+    max-width: 39ch;
+    margin: 0 22px 24px 0;
+  }
+  dialog {
+    margin: auto;
+    width: min(94%, 1200px);
+    background: var(--card);
+    color: var(--foreground);
+    border-radius: 10px;
+  }
+  dialog::backdrop {
+    background: oklch(0.1 0.02 260/0.86);
+  }
+  form {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 6px 14px;
+  }
+  form button {
+    padding: 10px;
+  }
+  dialog img {
+    width: 100%;
+    max-height: 80dvh;
+    object-fit: contain;
+  }
+  @media (max-width: 840px) {
+    section {
+      grid-template-columns: 1fr;
+      gap: 52px;
+    }
+    section article:nth-child(n) .art {
+      height: auto;
+      aspect-ratio: 1.55;
+      border-radius: 10px;
+    }
+    h2 {
+      font-size: 28px;
+      margin-top: 20px;
+    }
+    .pitch {
+      max-width: 52ch;
+      margin: 0 0 18px;
+    }
+  }
+</style>

@@ -1,7 +1,7 @@
 ---
 import { getCollection } from "astro:content";
 
-import { ArrowUpRight } from "@lucide/astro";
+import { ArrowRight, ArrowUpRight } from "@lucide/astro";
 
 import Layout from "@/layouts/Layout.astro";
 import ContentLayout from "@/layouts/ContentLayout.astro";
@@ -56,6 +56,13 @@ const sortedProjects = projects
             </div>
           </ContentLayout>
         </div>
+        <a
+          href="/labs"
+          class="inline-flex items-center gap-2 py-3 text-sm font-medium hover:underline underline-offset-4"
+        >
+          Play browser games in Labs
+          <ArrowRight size={16} />
+        </a>
       </main>
 
       <footer>

@@ -28,4 +28,17 @@ const projects = defineCollection({
   }),
 });
 
-export const collections = { work, projects };
+const games = defineCollection({
+  loader: glob({ pattern: "**/*.md", base: "./src/data/games" }),
+  schema: ({ image }) =>
+    z.object({
+      order: z.number(),
+      title: z.string(),
+      url: z.url(),
+      githubUrl: z.url(),
+      image: image(),
+      imageAlt: z.string(),
+    }),
+});
+
+export const collections = { work, projects, games };
