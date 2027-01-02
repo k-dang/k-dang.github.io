@@ -185,11 +185,19 @@ const games = (await getCollection("games")).sort((a, b) => a.data.order - b.dat
     object-position: 8%;
     transform-origin: 20% 32%;
   }
+  article[data-game="bristlebrook"] .art img {
+    scale: 1.14;
+    object-position: 0;
+    transform-origin: left top;
+  }
   .art:is(:hover, :focus-visible) img {
     scale: 1.54;
   }
   article[data-game="acorn-inn"] .art:is(:hover, :focus-visible) img {
     scale: 1.31;
+  }
+  article[data-game="bristlebrook"] .art:is(:hover, :focus-visible) img {
+    scale: 1.2;
   }
   .art span {
     position: absolute;
